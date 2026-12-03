@@ -50,7 +50,6 @@ proyek-rpl/
 │           │   └── feature-3-document-management/
 │           ├── security/
 │           │   └── masking.ts   # Fungsi masking NIK/telepon & sanitasi path/CRLF
-│           ├── utils/           # Utilitas pendukung bersama
 │           └── index.ts         # Barrel export seluruh modul shared
 │
 ├── tests/                       # Pengujian otomatis terisolasi (Total: 200 Unit Tests)

@@ -109,7 +109,7 @@ proyek-rpl/
 │       │   │   └── feature-3-document-management/documentManager.ts
 │       │   └── index.ts
 │       └── package.json
-├── tests/                       # 8 Folder Unit Test Suites (74 Tests - All Passed)
+├── tests/                       # 9 Folder Unit Test Suites (200 Tests - All Passed)
 │   ├── feature-1-search-registration/
 │   ├── feature-2-completeness-timeline/
 │   ├── security-audit/          # Uji PII masking, safe logging, dan atomisitas disk
@@ -117,7 +117,8 @@ proyek-rpl/
 │   ├── us2-land-search-filter/
 │   ├── us3-document-completeness/
 │   ├── us4-ownership-timeline/
-│   └── us5-document-management-metrics/
+│   ├── us5-document-management-metrics/
+│   └── p11-regression/          # 126 Regression Tests + hasil-dibuat-gagal.md
 ├── demo.mp4                     # Rekaman video demonstrasi MVP (52.8 MB)
 ├── checklist_mvp.md             # Matriks checklist fitur dan status pengujian
 ├── HowToRun.md                  # Panduan skenario demonstrasi interaktif
@@ -175,11 +176,11 @@ Rincian proses kompilasi:
 Pastikan seluruh paket berhasil dikompilasi tanpa error (`exit code 0`).
 
 ### 6. Jalankan Pengujian Unit Test
-Verifikasi keandalan kode dengan menjalankan 74 unit test:
+Verifikasi keandalan kode dengan menjalankan 200 unit test:
 ```bash
 npm test
 ```
-Seluruh 74 pengujian wajib berstatus **All Passed (0 failed, 0 skipped)**.
+Seluruh 200 pengujian wajib berstatus **All Passed (0 failed, 0 skipped)**.
 
 ---
 
@@ -217,7 +218,7 @@ Akses `http://localhost:3000/`. Aplikasi secara otomatis beralih ke **Mode Stand
 Pengujian dibangun menggunakan *native test runner* bawaan Node.js:
 
 ```bash
-# Menjalankan seluruh 74 unit test (8 test suites)
+# Menjalankan seluruh 200 unit test (9 test suites)
 npm test
 
 # Menjalankan spesifik per-user story
