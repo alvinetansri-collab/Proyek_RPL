@@ -15,6 +15,7 @@ export interface DashboardMetrics {
   needsReview: number;
   incomplete: number;
   completenessRate: number; // Persentase kelengkapan
+  totalLandArea: number; // Total luas seluruh bidang tanah (m²)
 }
 
 /**
@@ -90,15 +91,52 @@ export function sortOwnershipTimeline<T extends { transferDate?: string; Transfe
 }
 
 /**
+ * Validasi format tanggal ISO (YYYY-MM-DD), kalender nyata (misal menolak 2026-02-31),
+ * serta menolak tanggal di masa depan.
+ */
+export function isValidNonFutureDate(dateStr: string): {
+  isValid: boolean;
+  reason?: "format" | "future";
+} {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!match) {
+    return { isValid: false, reason: "format" };
+  }
+
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+
+  if (
+    isNaN(parsed.getTime()) ||
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return { isValid: false, reason: "format" };
+  }
+
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  if (parsed.getTime() > todayUtc) {
+    return { isValid: false, reason: "future" };
+  }
+
+  return { isValid: true };
+}
+
+/**
  * Fitur 2: Perhitungan Metrik Statistik Dashboard Ringkasan
  */
 export function calculateDashboardMetrics(
-  items: Array<{ CompletenessStatus?: DocumentStatus | string }>
+  items: Array<{ CompletenessStatus?: DocumentStatus | string; LandArea?: number }>
 ): DashboardMetrics {
   const total = items.length;
   let complete = 0;
   let needsReview = 0;
   let incomplete = 0;
+  let totalLandArea = 0;
 
   for (const item of items) {
     if (item.CompletenessStatus === DocumentStatus.COMPLETE) {
@@ -107,6 +145,10 @@ export function calculateDashboardMetrics(
       needsReview++;
     } else {
       incomplete++;
+    }
+
+    if (typeof item.LandArea === "number" && !isNaN(item.LandArea) && item.LandArea > 0) {
+      totalLandArea += item.LandArea;
     }
   }
 
@@ -118,6 +160,7 @@ export function calculateDashboardMetrics(
     needsReview,
     incomplete,
     completenessRate,
+    totalLandArea,
   };
 }
 
@@ -161,9 +204,13 @@ export function validateOwnershipTransfer(
   if (!input.transferDate || input.transferDate.trim() === "") {
     errors.push("Tanggal mutasi wajib diisi.");
   } else {
-    const parsed = new Date(input.transferDate);
-    if (isNaN(parsed.getTime())) {
-      errors.push("Format tanggal mutasi tidak valid.");
+    const dateCheck = isValidNonFutureDate(input.transferDate);
+    if (!dateCheck.isValid) {
+      errors.push(
+        dateCheck.reason === "future"
+          ? "Tanggal mutasi tidak boleh di masa depan."
+          : "Format tanggal mutasi tidak valid."
+      );
     }
   }
 

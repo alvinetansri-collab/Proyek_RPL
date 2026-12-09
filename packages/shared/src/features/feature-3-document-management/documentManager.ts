@@ -1,5 +1,8 @@
 import { DocumentStatus } from "../../enums/DocumentStatus.ts";
-import { evaluateDocumentCompleteness } from "../feature-2-completeness-timeline/completenessEvaluator.ts";
+import {
+  evaluateDocumentCompleteness,
+  isValidNonFutureDate,
+} from "../feature-2-completeness-timeline/completenessEvaluator.ts";
 import type { Document } from "../../models/Document.ts";
 import type { LandPlot } from "../../models/LandPlot.ts";
 
@@ -45,9 +48,13 @@ export function validateDocumentAttachment(
   if (!input.documentDate || input.documentDate.trim() === "") {
     errors.push("Tanggal terbit dokumen wajib diisi.");
   } else {
-    const parsedDate = new Date(input.documentDate);
-    if (isNaN(parsedDate.getTime())) {
-      errors.push("Format tanggal dokumen tidak valid.");
+    const dateCheck = isValidNonFutureDate(input.documentDate);
+    if (!dateCheck.isValid) {
+      errors.push(
+        dateCheck.reason === "future"
+          ? "Tanggal terbit dokumen tidak boleh di masa depan."
+          : "Format tanggal dokumen tidak valid."
+      );
     }
   }
 

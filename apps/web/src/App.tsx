@@ -785,7 +785,9 @@ export default function App() {
             <div>
               <p className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Total Bidang Tanah</p>
               <p className="text-3xl font-black text-slate-800 mt-1">{metrics.total}</p>
-              <p className="text-[11px] text-slate-500 mt-1">Klik untuk tampilkan semua</p>
+              <p className="text-[11px] font-medium text-emerald-700 mt-1">
+                Total Luas: {metrics.totalLandArea.toLocaleString("id-ID")} m²
+              </p>
             </div>
             <div className="w-12 h-12 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center text-xl font-bold">
               🗺️

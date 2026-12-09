@@ -16,6 +16,34 @@ export interface ValidationResult {
   errors: string[];
 }
 
+function isValidNonFutureDate(dateStr: string): {
+  isValid: boolean;
+  reason?: "format" | "future";
+} {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dateStr.trim());
+  if (!match) {
+    return { isValid: false, reason: "format" };
+  }
+  const year = Number(match[1]);
+  const month = Number(match[2]);
+  const day = Number(match[3]);
+  const parsed = new Date(Date.UTC(year, month - 1, day));
+  if (
+    isNaN(parsed.getTime()) ||
+    parsed.getUTCFullYear() !== year ||
+    parsed.getUTCMonth() !== month - 1 ||
+    parsed.getUTCDate() !== day
+  ) {
+    return { isValid: false, reason: "format" };
+  }
+  const now = new Date();
+  const todayUtc = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  if (parsed.getTime() > todayUtc) {
+    return { isValid: false, reason: "future" };
+  }
+  return { isValid: true };
+}
+
 export function validateLandRegistration(
   input: {
     CertificateNumber?: string;
@@ -89,9 +117,13 @@ export function validateDocumentAttachment(
   if (!input.documentDate || input.documentDate.trim() === "") {
     errors.push("Tanggal terbit dokumen wajib diisi.");
   } else {
-    const parsed = new Date(input.documentDate);
-    if (isNaN(parsed.getTime())) {
-      errors.push("Format tanggal dokumen tidak valid.");
+    const dateCheck = isValidNonFutureDate(input.documentDate);
+    if (!dateCheck.isValid) {
+      errors.push(
+        dateCheck.reason === "future"
+          ? "Tanggal terbit dokumen tidak boleh di masa depan."
+          : "Format tanggal dokumen tidak valid."
+      );
     }
   }
 
@@ -123,9 +155,13 @@ export function validateOwnershipTransfer(
   if (!input.transferDate || input.transferDate.trim() === "") {
     errors.push("Tanggal mutasi wajib diisi.");
   } else {
-    const parsed = new Date(input.transferDate);
-    if (isNaN(parsed.getTime())) {
-      errors.push("Format tanggal mutasi tidak valid.");
+    const dateCheck = isValidNonFutureDate(input.transferDate);
+    if (!dateCheck.isValid) {
+      errors.push(
+        dateCheck.reason === "future"
+          ? "Tanggal mutasi tidak boleh di masa depan."
+          : "Format tanggal mutasi tidak valid."
+      );
     }
   }
 
