@@ -18,6 +18,7 @@ import {
 const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || "";
 const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
 const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
+const API_BASE = "";
 const STORAGE_KEY = "proyek_rpl_lands_data_final";
 
 export interface LandItem {
