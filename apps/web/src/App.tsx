@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { createClient } from "@supabase/supabase-js";
 import {
   DocumentStatus,
   getStatusBadgeDetails,
@@ -13,8 +14,10 @@ import {
   recordOwnershipTransfer,
 } from "@proyek-rpl/shared";
 
-// Konfigurasi endpoint API Backend (mendukung dynamic cloud deployment via VITE_API_URL atau default localhost)
-const API_BASE = ((import.meta as any).env?.VITE_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
+// Inisialisasi Koneksi Supabase
+const supabaseUrl = (import.meta as any).env?.VITE_SUPABASE_URL || "";
+const supabaseAnonKey = (import.meta as any).env?.VITE_SUPABASE_ANON_KEY || "";
+const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
 const STORAGE_KEY = "proyek_rpl_lands_data_final";
 
 export interface LandItem {
@@ -189,17 +192,8 @@ const initialMockLands: LandItem[] = [
 ];
 
 export default function App() {
-  const [allLands, setAllLands] = useState<LandItem[]>(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (saved) return JSON.parse(saved);
-    } catch {
-      // Fallback ignore
-    }
-    return initialMockLands;
-  });
-
-  const [displayedLands, setDisplayedLands] = useState<LandItem[]>(allLands);
+  const [allLands, setAllLands] = useState<LandItem[]>(initialMockLands);
+  const [displayedLands, setDisplayedLands] = useState<LandItem[]>(initialMockLands);
   const [searchQuery, setSearchQuery] = useState("");
   const [selectedRightType, setSelectedRightType] = useState("ALL");
   const [selectedCompleteness, setSelectedCompleteness] = useState("ALL");
@@ -254,12 +248,64 @@ export default function App() {
     }, 3500);
   };
 
-  // Sinkronisasi data ke LocalStorage
-  const persistLands = (lands: LandItem[]) => {
+  // Ambil data awal dari Supabase Cloud
+  useEffect(() => {
+    const loadFromDatabase = async () => {
+      if (!supabase) {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (saved) setAllLands(JSON.parse(saved));
+        } catch {}
+        setIsLoading(false);
+        return;
+      }
+
+      try {
+        const { data, error } = await supabase
+          .from("lands_storage")
+          .select("data")
+          .eq("id", "main_data")
+          .single();
+
+        if (data && data.data) {
+          setAllLands(data.data);
+          setIsBackendConnected(true);
+        } else if (error && error.code === "PGRST116") {
+          await supabase.from("lands_storage").insert({ id: "main_data", data: initialMockLands });
+          setAllLands(initialMockLands);
+          setIsBackendConnected(true);
+        }
+      } catch (err) {
+        console.warn("Gagal memuat dari Supabase:", err);
+      } finally {
+        setIsLoading(false);
+      }
+    };
+
+    loadFromDatabase();
+  }, []);
+
+  // Sinkronisasi data ke Supabase Cloud & LocalStorage
+  const persistLands = async (lands: LandItem[]) => {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(lands));
-    } catch (err) {
-      console.warn("Gagal menyimpan ke localStorage:", err);
+    } catch {}
+
+    if (supabase) {
+      try {
+        const { error } = await supabase
+          .from("lands_storage")
+          .upsert({ id: "main_data", data: lands });
+
+        if (!error) {
+          setIsBackendConnected(true);
+        } else {
+          console.error("Gagal menyimpan ke Supabase:", error);
+          showToast("Gagal menyinkronkan ke database cloud", "error");
+        }
+      } catch (err) {
+        console.warn("Error koneksi Supabase:", err);
+      }
     }
   };
 
