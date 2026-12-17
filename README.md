@@ -15,6 +15,13 @@ Platform terintegrasi untuk pencatatan bidang tanah, verifikasi dan evaluasi kel
 
 ---
 
+## 🌐 Tautan Aplikasi Live (Production)
+Aplikasi sudah ter-deploy secara *live* di cloud Vercel dan dapat langsung dicoba melalui tautan berikut:
+- **Live Demo URL**: 👉 **[https://proyek-rpl.vercel.app/](https://proyek-rpl.vercel.app/)**
+- **CI/CD Status**: 👉 **[GitHub Actions Pipeline](https://github.com/alvinetansri-collab/Proyek_RPL/actions)**
+
+---
+
 ## 📹 Video Demonstrasi Aplikasi
 Video demonstrasi interaktif seluruh alur sistem monitoring tanah (MVP) tersedia langsung di dalam repositori:
 - **Berkas Video**: [`demo.mp4`](./demo.mp4) (Resolusi HD 720p, 52.8 MB)
