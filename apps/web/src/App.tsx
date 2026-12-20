@@ -814,8 +814,8 @@ export default function App() {
               />
               <span className="font-medium text-emerald-100">
                 {isBackendConnected
-                  ? "Backend API Terhubung (Port 5000)"
-                  : "Mode Standalone (Penyimpanan Lokal Aktif)"}
+                  ? "Database Cloud Terhubung"
+                  : "Penyimpanan Lokal Aktif)"}
               </span>
             </div>
           </div>
