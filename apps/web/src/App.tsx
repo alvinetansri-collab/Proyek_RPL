@@ -325,6 +325,10 @@ export default function App() {
     setDisplayedLands(results as LandItem[]);
   };
 
+  useEffect(() => {
+    applyFilter(searchQuery, selectedRightType, selectedCompleteness, allLands);
+  }, [allLands, searchQuery, selectedRightType, selectedCompleteness]);
+
   const handleSearchChange = (val: string) => {
     setSearchQuery(val);
     applyFilter(val, selectedRightType, selectedCompleteness);
